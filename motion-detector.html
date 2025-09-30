@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motion Detector</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #ffd700;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .motion-indicator {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 72px;
+            transition: all 0.3s ease;
+            background: rgba(100, 100, 100, 0.2);
+        }
+
+        .motion-indicator.active {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffd700;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1a1a2e;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .info-text {
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        .sensitivity-control {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sensitivity-label {
+            font-size: 13px;
+            color: #aaa;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffd700;
+            cursor: pointer;
+        }
+
+        .permission-prompt {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            font-size: 14px;
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Motion Detector</h1>
+            <p>Device Motion & Orientation Sensor</p>
+        </div>
+
+        <div class="status-card">
+            <div class="motion-indicator" id="motionIndicator">
+                📱
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">X Axis</div>
+                    <div class="stat-value" id="xValue">0.0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Y Axis</div>
+                    <div class="stat-value" id="yValue">0.0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Z Axis</div>
+                    <div class="stat-value" id="zValue">0.0</div>
+                </div>
+            </div>
+
+            <div class="sensitivity-control">
+                <div class="sensitivity-label">
+                    <span>Sensitivity</span>
+                    <span id="sensitivityValue">15</span>
+                </div>
+                <input type="range" id="sensitivity" min="5" max="50" value="15" step="1">
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="startBtn">Start</button>
+                <button class="btn btn-secondary" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="stat-item">
+                <div class="stat-label">Total Detections</div>
+                <div class="stat-value" id="detectionCount">0</div>
+            </div>
+
+            <div class="info-text" id="statusText">
+                Tap "Start" to begin motion detection
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isDetecting = false;
+        let detectionCount = 0;
+        let sensitivity = 15;
+        let motionTimeout = null;
+        let permissionGranted = false;
+
+        const motionIndicator = document.getElementById('motionIndicator');
+        const xValue = document.getElementById('xValue');
+        const yValue = document.getElementById('yValue');
+        const zValue = document.getElementById('zValue');
+        const detectionCountEl = document.getElementById('detectionCount');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const statusText = document.getElementById('statusText');
+        const sensitivitySlider = document.getElementById('sensitivity');
+        const sensitivityValueEl = document.getElementById('sensitivityValue');
+
+        // Update sensitivity value display
+        sensitivitySlider.addEventListener('input', (e) => {
+            sensitivity = parseInt(e.target.value);
+            sensitivityValueEl.textContent = sensitivity;
+        });
+
+        // Request permission for iOS 13+ devices
+        async function requestPermission() {
+            if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                try {
+                    const permission = await DeviceMotionEvent.requestPermission();
+                    if (permission === 'granted') {
+                        permissionGranted = true;
+                        return true;
+                    } else {
+                        statusText.textContent = '❌ Permission denied. Please allow motion access in settings.';
+                        return false;
+                    }
+                } catch (error) {
+                    statusText.textContent = '❌ Error requesting permission: ' + error.message;
+                    return false;
+                }
+            } else {
+                // Permission not required (Android Chrome)
+                permissionGranted = true;
+                return true;
+            }
+        }
+
+        // Handle motion detection
+        function handleMotion(event) {
+            if (!isDetecting) return;
+
+            const acc = event.accelerationIncludingGravity || event.acceleration;
+            
+            if (acc) {
+                const x = acc.x || 0;
+                const y = acc.y || 0;
+                const z = acc.z || 0;
+
+                // Update display values
+                xValue.textContent = x.toFixed(1);
+                yValue.textContent = y.toFixed(1);
+                zValue.textContent = z.toFixed(1);
+
+                // Calculate total movement
+                const totalMotion = Math.sqrt(x * x + y * y + z * z);
+
+                // Detect significant motion based on sensitivity
+                if (totalMotion > sensitivity) {
+                    // Motion detected
+                    motionIndicator.classList.add('active');
+                    motionIndicator.textContent = '🔥';
+                    detectionCount++;
+                    detectionCountEl.textContent = detectionCount;
+                    statusText.textContent = '✅ Motion detected!';
+
+                    // Clear existing timeout
+                    if (motionTimeout) {
+                        clearTimeout(motionTimeout);
+                    }
+
+                    // Reset indicator after 500ms
+                    motionTimeout = setTimeout(() => {
+                        motionIndicator.classList.remove('active');
+                        motionIndicator.textContent = '📱';
+                        statusText.textContent = '👀 Monitoring for motion...';
+                    }, 500);
+                }
+            }
+        }
+
+        // Start detection
+        async function startDetection() {
+            if (!permissionGranted) {
+                const granted = await requestPermission();
+                if (!granted) return;
+            }
+
+            isDetecting = true;
+            startBtn.textContent = 'Stop';
+            startBtn.classList.remove('btn-primary');
+            startBtn.classList.add('btn-secondary');
+            statusText.textContent = '👀 Monitoring for motion...';
+
+            // Add motion event listener
+            window.addEventListener('devicemotion', handleMotion, true);
+
+            // Fallback check if devicemotion is not firing
+            setTimeout(() => {
+                if (isDetecting && xValue.textContent === '0.0') {
+                    statusText.textContent = '⚠️ Motion sensor may not be available on this device';
+                }
+            }, 3000);
+        }
+
+        // Stop detection
+        function stopDetection() {
+            isDetecting = false;
+            startBtn.textContent = 'Start';
+            startBtn.classList.remove('btn-secondary');
+            startBtn.classList.add('btn-primary');
+            statusText.textContent = '⏸️ Detection paused';
+            motionIndicator.classList.remove('active');
+            motionIndicator.textContent = '📱';
+
+            window.removeEventListener('devicemotion', handleMotion, true);
+
+            if (motionTimeout) {
+                clearTimeout(motionTimeout);
+            }
+        }
+
+        // Reset counter
+        function resetCounter() {
+            detectionCount = 0;
+            detectionCountEl.textContent = '0';
+            xValue.textContent = '0.0';
+            yValue.textContent = '0.0';
+            zValue.textContent = '0.0';
+            statusText.textContent = isDetecting ? '👀 Monitoring for motion...' : 'Tap "Start" to begin motion detection';
+        }
+
+        // Button event listeners
+        startBtn.addEventListener('click', () => {
+            if (isDetecting) {
+                stopDetection();
+            } else {
+                startDetection();
+            }
+        });
+
+        resetBtn.addEventListener('click', resetCounter);
+
+        // Check if device motion is supported
+        if (!window.DeviceMotionEvent) {
+            statusText.textContent = '❌ Motion detection not supported on this device';
+            startBtn.disabled = true;
+        }
+    </script>
+</body>
+</html>
